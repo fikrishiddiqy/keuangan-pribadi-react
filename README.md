@@ -4,10 +4,12 @@ Aplikasi web untuk mencatat pemasukan dan pengeluaran pribadi. Data disimpan di 
 
 🔗 **Demo:** https://fikrishiddiqy.github.io/keuangan-pribadi-react/
 
-![Tampilan aplikasi](docs/screenshot_Terang.png),
-![Tampilan aplikasi](docs/screenshot_Terang2.png)
-![Tampilan aplikasi](docs/screenshot_gelap2.png)
-![Tampilan aplikasi](docs/screenshot_Gelap.png)
+## Tampilan
+
+|                               Mode terang                               |                              Mode gelap                               |
+| :---------------------------------------------------------------------: | :-------------------------------------------------------------------: |
+| <img src="docs/terang-1.png" width="400" alt="Mode terang, tampilan 1"> | <img src="docs/gelap-1.png" width="400" alt="Mode gelap, tampilan 1"> |
+| <img src="docs/terang-2.png" width="400" alt="Mode terang, tampilan 2"> | <img src="docs/gelap-2.png" width="400" alt="Mode gelap, tampilan 2"> |
 
 ## Fitur
 
