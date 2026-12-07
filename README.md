@@ -1,16 +1,90 @@
-# React + Vite
+# 💰 Keuangan Pribadi
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Aplikasi web untuk mencatat pemasukan dan pengeluaran pribadi. Data disimpan di browser (localStorage), jadi tidak perlu akun atau server.
 
-Currently, two official plugins are available:
+🔗 **Demo:** https://fikrishiddiqy.github.io/keuangan-pribadi-react/
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+![Tampilan aplikasi](docs/screenshot_Terang.png),
+![Tampilan aplikasi](docs/screenshot_Terang2.png)
+![Tampilan aplikasi](docs/screenshot_gelap2.png)
+![Tampilan aplikasi](docs/screenshot_Gelap.png)
 
-## React Compiler
+## Fitur
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- Catat pemasukan dan pengeluaran, lengkap dengan kategori dan tanggal
+- Ringkasan otomatis: total pemasukan, total pengeluaran, dan saldo
+- Grafik pengeluaran per kategori
+- Filter per bulan (atau lihat semua)
+- Edit dan hapus transaksi
+- Export dan import data (file JSON) untuk cadangan atau pindah perangkat
+- Mode gelap, mengikuti pengaturan sistem atau dipilih manual
+- Tampilan responsif, nyaman dipakai di HP
 
-## Expanding the Oxlint configuration
+## Teknologi
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+- [React](https://react.dev/) (state dan komponen)
+- [Vite](https://vite.dev/) (build tool)
+- [Tailwind CSS](https://tailwindcss.com/) (styling)
+- localStorage (penyimpanan data di browser)
+- GitHub Actions dan GitHub Pages (deploy otomatis)
+
+## Menjalankan di komputer sendiri
+
+Butuh [Node.js](https://nodejs.org/) terpasang.
+
+```bash
+git clone https://github.com/fikrishiddiqy/keuangan-pribadi-react.git
+cd keuangan-pribadi-react
+npm install
+npm run dev
+```
+
+Lalu buka alamat yang muncul di terminal. Karena aplikasi ini diterbitkan di sub-alamat GitHub Pages, alamat lokalnya berbentuk `http://localhost:5173/keuangan-pribadi-react/`.
+
+Perintah lain:
+
+```bash
+npm run build     # membuat versi produksi di folder dist
+npm run preview   # mencoba hasil build di komputer
+```
+
+## Struktur proyek
+
+```
+src/
+├── App.jsx                     # state utama dan penyusun halaman
+├── utils.js                    # fungsi bantu (format rupiah, tanggal hari ini)
+└── components/
+    ├── Header.jsx              # judul dan tombol tema
+    ├── FilterBulan.jsx         # pemilih bulan
+    ├── Ringkasan.jsx           # kartu pemasukan, pengeluaran, saldo
+    ├── GrafikKategori.jsx      # grafik batang per kategori
+    ├── FormTransaksi.jsx       # form tambah dan edit
+    ├── DaftarTransaksi.jsx     # daftar, tombol edit dan hapus
+    └── Backup.jsx              # export dan import JSON
+```
+
+## Format data
+
+Transaksi disimpan sebagai array di localStorage (kunci `keuangan-transaksi`) dan memakai format yang sama untuk file export:
+
+```json
+[
+  {
+    "id": 1796275517395,
+    "tipe": "pemasukan",
+    "kategori": "Gaji",
+    "deskripsi": "Gaji bulanan",
+    "jumlah": 2182954,
+    "tanggal": "2026-11-20"
+  }
+]
+```
+
+## Catatan privasi
+
+Semua data hanya tersimpan di browser kamu dan tidak dikirim ke server mana pun. Konsekuensinya, data hilang kalau data situs di browser dihapus. Gunakan tombol **Export** secara berkala untuk membuat cadangan.
+
+## Riwayat proyek
+
+Proyek ini awalnya dibuat dengan HTML, CSS, dan JavaScript biasa ([versi vanilla](https://github.com/fikrishiddiqy/Keuangan-pribadi)), lalu dimigrasikan ke React sebagai latihan memahami komponen, state, dan effect.
