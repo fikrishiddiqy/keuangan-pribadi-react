@@ -8,8 +8,8 @@ Aplikasi web untuk mencatat pemasukan dan pengeluaran pribadi. Data disimpan di 
 
 |                               Mode terang                               |                              Mode gelap                               |
 | :---------------------------------------------------------------------: | :-------------------------------------------------------------------: |
-| <img src="docs/terang-1.png" width="400" alt="Mode terang, tampilan 1"> | <img src="docs/gelap-1.png" width="400" alt="Mode gelap, tampilan 1"> |
-| <img src="docs/terang-2.png" width="400" alt="Mode terang, tampilan 2"> | <img src="docs/gelap-2.png" width="400" alt="Mode gelap, tampilan 2"> |
+| <img src="docs/Terang-1.png" width="400" alt="Mode terang, tampilan 1"> | <img src="docs/Gelap-1.png" width="400" alt="Mode gelap, tampilan 1"> |
+| <img src="docs/Terang-2.png" width="400" alt="Mode terang, tampilan 2"> | <img src="docs/Gelap-2.png" width="400" alt="Mode gelap, tampilan 2"> |
 
 ## Fitur
 
