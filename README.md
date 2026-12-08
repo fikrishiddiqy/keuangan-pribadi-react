@@ -68,19 +68,29 @@ src/
 
 ## Format data
 
-Transaksi disimpan sebagai array di localStorage (kunci `keuangan-transaksi`) dan memakai format yang sama untuk file export:
+Transaksi disimpan sebagai array di localStorage (kunci `keuangan-transaksi`) dan memakai format yang sama untuk ## Format data
+
+File export berisi transaksi dan anggaran:
 
 ```json
-[
-  {
-    "id": 1796275517395,
-    "tipe": "pemasukan",
-    "kategori": "Gaji",
-    "deskripsi": "Gaji bulanan",
-    "jumlah": 2182954,
-    "tanggal": "2026-11-20"
-  }
-]
+{
+  "versi": 2,
+  "transaksi": [
+    {
+      "id": 1796275517395,
+      "tipe": "pemasukan",
+      "kategori": "Gaji",
+      "deskripsi": "Gaji bulanan",
+      "jumlah": 2182954,
+      "tanggal": "2026-11-20"
+    }
+  ],
+  "anggaran": { "Makan": 1000000 }
+}
+```
+
+File export versi lama (hanya berisi array transaksi) tetap bisa diimpor.
+
 ```
 
 ## Catatan privasi
@@ -90,3 +100,4 @@ Semua data hanya tersimpan di browser kamu dan tidak dikirim ke server mana pun.
 ## Riwayat proyek
 
 Proyek ini awalnya dibuat dengan HTML, CSS, dan JavaScript biasa ([versi vanilla](https://github.com/fikrishiddiqy/Keuangan-pribadi)), lalu dimigrasikan ke React sebagai latihan memahami komponen, state, dan effect.
+```

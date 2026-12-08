@@ -47,6 +47,7 @@ function FormTransaksi({ awal, onSimpan, onBatal }) {
 
       <input
         type="text"
+        name="deskripsi"
         placeholder="Deskripsi (mis. Gaji)"
         className={kelasInput}
         value={deskripsi}
@@ -56,12 +57,14 @@ function FormTransaksi({ awal, onSimpan, onBatal }) {
       <div className="grid grid-cols-2 gap-3">
         <input
           type="number"
+          name="jumlah"
           placeholder="Jumlah"
           className={kelasInput}
           value={jumlah}
           onChange={(e) => setJumlah(e.target.value)}
         />
         <select
+          name="tipe"
           className={kelasInput}
           value={tipe}
           onChange={(e) => ubahTipe(e.target.value)}
@@ -72,6 +75,7 @@ function FormTransaksi({ awal, onSimpan, onBatal }) {
       </div>
 
       <select
+        name="kategori"
         className={kelasInput}
         value={kategori}
         onChange={(e) => setKategori(e.target.value)}
@@ -84,6 +88,7 @@ function FormTransaksi({ awal, onSimpan, onBatal }) {
       </select>
 
       <input
+        name="tanggal"
         type="date"
         className={kelasInput}
         value={tanggal}

@@ -26,12 +26,14 @@ function DaftarTransaksi({ transaksi, onEdit, onHapus }) {
       <div className="mb-3 flex gap-2">
         <input
           type="search"
+          name="cari"
           placeholder="Cari deskripsi..."
           className={kelasInput + " min-w-0 flex-1"}
           value={cari}
           onChange={(e) => setCari(e.target.value)}
         />
         <select
+          name="filter-kategori"
           className={kelasInput}
           value={kategori}
           onChange={(e) => setKategori(e.target.value)}

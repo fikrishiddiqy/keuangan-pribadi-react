@@ -85,6 +85,7 @@ function Anggaran({ transaksi, bulan, anggaran, onUbah }) {
             >
               <span>{nama}</span>
               <input
+                name={"anggaran-" + nama}
                 type="number"
                 min="0"
                 placeholder="Tanpa batas"

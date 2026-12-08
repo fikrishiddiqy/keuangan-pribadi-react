@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { hariIni } from "../utils";
+import { hariIni, KATEGORI } from "../utils";
 
 const kelasTombol =
   "cursor-pointer rounded-lg border border-indigo-600 py-2 font-medium text-indigo-600 hover:bg-indigo-50 dark:border-indigo-400 dark:text-indigo-400 dark:hover:bg-slate-700";
@@ -18,11 +18,26 @@ function dataValid(t) {
   );
 }
 
-function Backup({ transaksi, onImpor }) {
+// ambil hanya kategori pengeluaran yang dikenal, dengan nilai angka > 0
+function bersihkanAnggaran(a) {
+  const hasil = {};
+
+  if (a && typeof a === "object" && !Array.isArray(a)) {
+    KATEGORI.pengeluaran.forEach((nama) => {
+      if (typeof a[nama] === "number" && a[nama] > 0) {
+        hasil[nama] = a[nama];
+      }
+    });
+  }
+
+  return hasil;
+}
+
+function Backup({ transaksi, anggaran, onImpor }) {
   const fileRef = useRef(null);
 
   function eksporData() {
-    const isi = JSON.stringify(transaksi, null, 2);
+    const isi = JSON.stringify({ versi: 2, transaksi, anggaran }, null, 2);
     const blob = new Blob([isi], { type: "application/json" });
     const url = URL.createObjectURL(blob);
 
@@ -42,12 +57,25 @@ function Backup({ transaksi, onImpor }) {
       const teks = await file.text();
       const data = JSON.parse(teks);
 
-      if (!Array.isArray(data) || !data.every(dataValid)) {
+      // format lama: array transaksi saja. format baru: { transaksi, anggaran }
+      const formatLama = Array.isArray(data);
+      const daftar = formatLama ? data : data.transaksi;
+
+      if (!Array.isArray(daftar) || !daftar.every(dataValid)) {
         throw new Error("Format tidak sesuai");
       }
 
-      const jumlahBaru = onImpor(data);
-      alert(jumlahBaru + " transaksi berhasil diimpor.");
+      const anggaranFile = formatLama ? {} : bersihkanAnggaran(data.anggaran);
+      const jumlahBaru = onImpor(daftar, anggaranFile);
+      const jumlahAnggaran = Object.keys(anggaranFile).length;
+
+      alert(
+        jumlahBaru +
+          " transaksi berhasil diimpor" +
+          (jumlahAnggaran > 0
+            ? ", " + jumlahAnggaran + " anggaran diperbarui."
+            : "."),
+      );
     } catch {
       alert("Gagal impor: file tidak valid.");
     }

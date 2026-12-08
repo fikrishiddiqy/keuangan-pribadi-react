@@ -99,12 +99,13 @@ function App() {
     }
   }
 
-  function imporTransaksi(data) {
+  function imporTransaksi(data, anggaranBaru) {
     // gabungkan, lewati transaksi yang id-nya sudah ada
     const idAda = new Set(transaksi.map((t) => t.id));
     const baru = data.filter((t) => !idAda.has(t.id));
 
     setTransaksi([...transaksi, ...baru]);
+    setAnggaran({ ...anggaran, ...anggaranBaru });
     return baru.length;
   }
 
@@ -161,7 +162,11 @@ function App() {
           onEdit={setIdEdit}
           onHapus={hapusTransaksi}
         />
-        <Backup transaksi={transaksi} onImpor={imporTransaksi} />
+        <Backup
+          transaksi={transaksi}
+          anggaran={anggaran}
+          onImpor={imporTransaksi}
+        />
       </main>
     </div>
   );
