@@ -4,11 +4,13 @@ import Header from "./components/Header";
 import FilterBulan from "./components/FilterBulan";
 import Ringkasan from "./components/Ringkasan";
 import GrafikKategori from "./components/GrafikKategori";
+import Anggaran from "./components/Anggaran";
 import FormTransaksi from "./components/FormTransaksi";
 import DaftarTransaksi from "./components/DaftarTransaksi";
 import Backup from "./components/Backup";
 
 const KUNCI_STORAGE = "keuangan-transaksi";
+const KUNCI_ANGGARAN = "keuangan-anggaran";
 const KUNCI_TEMA = "keuangan-tema";
 
 function muatData() {
@@ -20,10 +22,21 @@ function muatData() {
   }
 }
 
+function muatAnggaran() {
+  try {
+    const data = localStorage.getItem(KUNCI_ANGGARAN);
+    return data ? JSON.parse(data) : {};
+  } catch {
+    return {};
+  }
+}
+
 function App() {
   const [transaksi, setTransaksi] = useState(muatData);
+  const [anggaran, setAnggaran] = useState(muatAnggaran); // contoh: { Makan: 1000000 }
   const [bulan, setBulan] = useState(hariIni().slice(0, 7)); // contoh: "2026-12"
   const [idEdit, setIdEdit] = useState(null); // null = mode tambah
+  const [versiDaftar, setVersiDaftar] = useState(0); // naik tiap tambah, buat mereset pencarian
   const [gelap, setGelap] = useState(() =>
     document.documentElement.classList.contains("dark"),
   );
@@ -32,6 +45,11 @@ function App() {
   useEffect(() => {
     localStorage.setItem(KUNCI_STORAGE, JSON.stringify(transaksi));
   }, [transaksi]);
+
+  // simpan anggaran tiap kali berubah
+  useEffect(() => {
+    localStorage.setItem(KUNCI_ANGGARAN, JSON.stringify(anggaran));
+  }, [anggaran]);
 
   // pasang atau copot class "dark" di <html> tiap tema berubah
   useEffect(() => {
@@ -57,6 +75,7 @@ function App() {
     if (idEdit === null) {
       // mode tambah
       setTransaksi([...transaksi, { id: Date.now(), ...data }]);
+      setVersiDaftar(versiDaftar + 1); // reset pencarian dan filter kategori di daftar
     } else {
       // mode edit: ganti isi transaksi yang id-nya cocok
       setTransaksi(
@@ -89,6 +108,19 @@ function App() {
     return baru.length;
   }
 
+  function ubahAnggaran(kategori, nilai) {
+    const angka = Number(nilai);
+    const baru = { ...anggaran }; // salin dulu, jangan ubah state langsung
+
+    if (nilai === "" || angka <= 0) {
+      delete baru[kategori]; // kosong atau 0 = tanpa anggaran
+    } else {
+      baru[kategori] = angka;
+    }
+
+    setAnggaran(baru);
+  }
+
   // data turunan: dihitung ulang tiap render, TIDAK disimpan sebagai state
   const sedangDiedit = transaksi.find((t) => t.id === idEdit) ?? null;
 
@@ -111,6 +143,12 @@ function App() {
         <FilterBulan bulan={bulan} onUbah={setBulan} />
         <Ringkasan pemasukan={pemasukan} pengeluaran={pengeluaran} />
         <GrafikKategori transaksi={terfilter} />
+        <Anggaran
+          transaksi={terfilter}
+          bulan={bulan}
+          anggaran={anggaran}
+          onUbah={ubahAnggaran}
+        />
         <FormTransaksi
           key={idEdit ?? "baru"}
           awal={sedangDiedit}
@@ -118,6 +156,7 @@ function App() {
           onBatal={() => setIdEdit(null)}
         />
         <DaftarTransaksi
+          key={versiDaftar}
           transaksi={terfilter}
           onEdit={setIdEdit}
           onHapus={hapusTransaksi}
