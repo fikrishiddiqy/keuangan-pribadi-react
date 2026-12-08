@@ -1,14 +1,8 @@
-import { formatRupiah } from "../utils";
+import { formatRupiah, pengeluaranPerKategori } from "../utils";
 
 function GrafikKategori({ transaksi }) {
   // 1) jumlahkan pengeluaran per kategori
-  const perKategori = {};
-  transaksi
-    .filter((t) => t.tipe === "pengeluaran")
-    .forEach((t) => {
-      const nama = t.kategori || "Lainnya";
-      perKategori[nama] = (perKategori[nama] || 0) + t.jumlah;
-    });
+  const perKategori = pengeluaranPerKategori(transaksi);
 
   // 2) ubah jadi array [nama, nilai], urutkan dari yang terbesar
   const baris = Object.entries(perKategori).sort((a, b) => b[1] - a[1]);

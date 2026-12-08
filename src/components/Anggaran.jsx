@@ -1,4 +1,4 @@
-import { formatRupiah, KATEGORI } from "../utils";
+import { formatRupiah, KATEGORI, pengeluaranPerKategori } from "../utils";
 
 function warnaBar(persen) {
   if (persen > 100) return "bg-rose-500";
@@ -8,13 +8,7 @@ function warnaBar(persen) {
 
 function Anggaran({ transaksi, bulan, anggaran, onUbah }) {
   // total pengeluaran per kategori (transaksi sudah difilter per bulan oleh induk)
-  const terpakai = {};
-  transaksi
-    .filter((t) => t.tipe === "pengeluaran")
-    .forEach((t) => {
-      const nama = t.kategori || "Lainnya";
-      terpakai[nama] = (terpakai[nama] || 0) + t.jumlah;
-    });
+  const terpakai = pengeluaranPerKategori(transaksi);
 
   // kategori yang sudah punya anggaran
   const berAnggaran = KATEGORI.pengeluaran.filter((nama) => anggaran[nama] > 0);

@@ -6,11 +6,15 @@ const kelasInput =
 
 // awal = transaksi yang sedang diedit, atau null kalau mode tambah
 function FormTransaksi({ awal, onSimpan, onBatal }) {
-  const [deskripsi, setDeskripsi] = useState("");
-  const [jumlah, setJumlah] = useState("");
-  const [tipe, setTipe] = useState("pemasukan");
-  const [kategori, setKategori] = useState(KATEGORI.pemasukan[0]);
-  const [tanggal, setTanggal] = useState(hariIni());
+  const mengedit = awal !== null;
+
+  const [deskripsi, setDeskripsi] = useState(mengedit ? awal.deskripsi : "");
+  const [jumlah, setJumlah] = useState(mengedit ? String(awal.jumlah) : "");
+  const [tipe, setTipe] = useState(mengedit ? awal.tipe : "pemasukan");
+  const [kategori, setKategori] = useState(
+    mengedit ? awal.kategori || "Lainnya" : KATEGORI.pemasukan[0],
+  );
+  const [tanggal, setTanggal] = useState(mengedit ? awal.tanggal : hariIni());
 
   function ubahTipe(tipeBaru) {
     setTipe(tipeBaru);
@@ -40,14 +44,16 @@ function FormTransaksi({ awal, onSimpan, onBatal }) {
 
   return (
     <form
+      id="form-transaksi"
       onSubmit={kirim}
       className="space-y-3 rounded-xl bg-white p-4 shadow dark:bg-slate-800"
     >
-      <h2 className="font-semibold">Tambah Transaksi</h2>
+      <h2 className="font-semibold">
+        {mengedit ? "Edit Transaksi" : "Tambah Transaksi"}
+      </h2>
 
       <input
         type="text"
-        name="deskripsi"
         placeholder="Deskripsi (mis. Gaji)"
         className={kelasInput}
         value={deskripsi}
@@ -57,14 +63,12 @@ function FormTransaksi({ awal, onSimpan, onBatal }) {
       <div className="grid grid-cols-2 gap-3">
         <input
           type="number"
-          name="jumlah"
           placeholder="Jumlah"
           className={kelasInput}
           value={jumlah}
           onChange={(e) => setJumlah(e.target.value)}
         />
         <select
-          name="tipe"
           className={kelasInput}
           value={tipe}
           onChange={(e) => ubahTipe(e.target.value)}
@@ -75,7 +79,6 @@ function FormTransaksi({ awal, onSimpan, onBatal }) {
       </div>
 
       <select
-        name="kategori"
         className={kelasInput}
         value={kategori}
         onChange={(e) => setKategori(e.target.value)}
@@ -88,7 +91,6 @@ function FormTransaksi({ awal, onSimpan, onBatal }) {
       </select>
 
       <input
-        name="tanggal"
         type="date"
         className={kelasInput}
         value={tanggal}
@@ -97,10 +99,20 @@ function FormTransaksi({ awal, onSimpan, onBatal }) {
 
       <button
         type="submit"
-        className="w-full rounded-lg bg-indigo-600 py-2 font-medium text-white hover:bg-indigo-700"
+        className="w-full cursor-pointer rounded-lg bg-indigo-600 py-2 font-medium text-white hover:bg-indigo-700"
       >
-        Tambah
+        {mengedit ? "Simpan Perubahan" : "Tambah"}
       </button>
+
+      {mengedit && (
+        <button
+          type="button"
+          onClick={onBatal}
+          className="w-full cursor-pointer text-sm text-slate-500 hover:underline"
+        >
+          Batal edit
+        </button>
+      )}
     </form>
   );
 }

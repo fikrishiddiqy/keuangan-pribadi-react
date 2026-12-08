@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { hariIni } from "./utils";
+import { hariIni, totalPerTipe } from "./utils";
+import { useLocalStorage } from "./hooks/useLocalStorage";
 import Header from "./components/Header";
 import FilterBulan from "./components/FilterBulan";
 import Ringkasan from "./components/Ringkasan";
@@ -9,47 +10,19 @@ import FormTransaksi from "./components/FormTransaksi";
 import DaftarTransaksi from "./components/DaftarTransaksi";
 import Backup from "./components/Backup";
 
-const KUNCI_STORAGE = "keuangan-transaksi";
+const KUNCI_TRANSAKSI = "keuangan-transaksi";
 const KUNCI_ANGGARAN = "keuangan-anggaran";
 const KUNCI_TEMA = "keuangan-tema";
 
-function muatData() {
-  try {
-    const data = localStorage.getItem(KUNCI_STORAGE);
-    return data ? JSON.parse(data) : [];
-  } catch {
-    return [];
-  }
-}
-
-function muatAnggaran() {
-  try {
-    const data = localStorage.getItem(KUNCI_ANGGARAN);
-    return data ? JSON.parse(data) : {};
-  } catch {
-    return {};
-  }
-}
-
 function App() {
-  const [transaksi, setTransaksi] = useState(muatData);
-  const [anggaran, setAnggaran] = useState(muatAnggaran); // contoh: { Makan: 1000000 }
+  const [transaksi, setTransaksi] = useLocalStorage(KUNCI_TRANSAKSI, []);
+  const [anggaran, setAnggaran] = useLocalStorage(KUNCI_ANGGARAN, {}); // contoh: { Makan: 1000000 }
   const [bulan, setBulan] = useState(hariIni().slice(0, 7)); // contoh: "2026-12"
   const [idEdit, setIdEdit] = useState(null); // null = mode tambah
   const [versiDaftar, setVersiDaftar] = useState(0); // naik tiap tambah, buat mereset pencarian
   const [gelap, setGelap] = useState(() =>
     document.documentElement.classList.contains("dark"),
   );
-
-  // simpan transaksi tiap kali berubah
-  useEffect(() => {
-    localStorage.setItem(KUNCI_STORAGE, JSON.stringify(transaksi));
-  }, [transaksi]);
-
-  // simpan anggaran tiap kali berubah
-  useEffect(() => {
-    localStorage.setItem(KUNCI_ANGGARAN, JSON.stringify(anggaran));
-  }, [anggaran]);
 
   // pasang atau copot class "dark" di <html> tiap tema berubah
   useEffect(() => {
@@ -129,13 +102,8 @@ function App() {
     ? transaksi.filter((t) => t.tanggal.startsWith(bulan))
     : transaksi;
 
-  const pemasukan = terfilter
-    .filter((t) => t.tipe === "pemasukan")
-    .reduce((total, t) => total + t.jumlah, 0);
-
-  const pengeluaran = terfilter
-    .filter((t) => t.tipe === "pengeluaran")
-    .reduce((total, t) => total + t.jumlah, 0);
+  const pemasukan = totalPerTipe(terfilter, "pemasukan");
+  const pengeluaran = totalPerTipe(terfilter, "pengeluaran");
 
   return (
     <div className="min-h-screen bg-slate-100 p-4 text-slate-800 dark:bg-slate-900 dark:text-slate-100 dark:[color-scheme:dark]">

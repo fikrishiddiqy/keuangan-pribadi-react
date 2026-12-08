@@ -26,3 +26,24 @@ export const KATEGORI = {
 export const SEMUA_KATEGORI = [
   ...new Set([...KATEGORI.pemasukan, ...KATEGORI.pengeluaran]),
 ];
+
+// jumlah semua transaksi dengan tipe tertentu ("pemasukan" atau "pengeluaran")
+export function totalPerTipe(transaksi, tipe) {
+  return transaksi
+    .filter((t) => t.tipe === tipe)
+    .reduce((total, t) => total + t.jumlah, 0);
+}
+
+// total pengeluaran per kategori, contoh hasil: { Makan: 16000, Lainnya: 500000 }
+export function pengeluaranPerKategori(transaksi) {
+  const hasil = {};
+
+  transaksi
+    .filter((t) => t.tipe === "pengeluaran")
+    .forEach((t) => {
+      const nama = t.kategori || "Lainnya";
+      hasil[nama] = (hasil[nama] || 0) + t.jumlah;
+    });
+
+  return hasil;
+}
