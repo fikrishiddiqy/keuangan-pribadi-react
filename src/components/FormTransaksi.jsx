@@ -7,6 +7,7 @@ const kelasInput =
 // awal = transaksi yang sedang diedit, atau null kalau mode tambah
 function FormTransaksi({ awal, dompet, onSimpan, onBatal }) {
   const mengedit = awal !== null;
+  const idAwal = mengedit ? idDompetTransaksi(awal) : dompet[0].id;
 
   const [deskripsi, setDeskripsi] = useState(mengedit ? awal.deskripsi : "");
   const [jumlah, setJumlah] = useState(mengedit ? String(awal.jumlah) : "");
@@ -14,33 +15,73 @@ function FormTransaksi({ awal, dompet, onSimpan, onBatal }) {
   const [kategori, setKategori] = useState(
     mengedit ? awal.kategori || "Lainnya" : KATEGORI.pemasukan[0],
   );
-  const [dompetId, setDompetId] = useState(
-    mengedit ? idDompetTransaksi(awal) : dompet[0].id,
+  const [dompetId, setDompetId] = useState(idAwal);
+  const [dompetTujuan, setDompetTujuan] = useState(
+    mengedit && awal.dompetTujuan
+      ? awal.dompetTujuan
+      : (dompet.find((d) => d.id !== idAwal)?.id ?? ""),
   );
   const [tanggal, setTanggal] = useState(mengedit ? awal.tanggal : hariIni());
 
+  const transfer = tipe === "transfer";
+
+  // daftar <option> dompet dibuat sekali, lalu dipakai di beberapa dropdown
+  const opsiDompet = dompet.map((d) => (
+    <option key={d.id} value={d.id}>
+      {ikonDompet(d.jenis)} {d.nama}
+    </option>
+  ));
+
   function ubahTipe(tipeBaru) {
     setTipe(tipeBaru);
-    setKategori(KATEGORI[tipeBaru][0]);
+    if (tipeBaru !== "transfer") {
+      setKategori(KATEGORI[tipeBaru][0]);
+    }
+  }
+
+  function ubahDompetAsal(id) {
+    setDompetId(id);
+    // kalau jadi sama dengan tujuan, geser tujuan ke dompet lain
+    if (id === dompetTujuan) {
+      setDompetTujuan(dompet.find((d) => d.id !== id)?.id ?? "");
+    }
   }
 
   function kirim(e) {
     e.preventDefault();
 
     const angka = Number(jumlah);
-    if (!deskripsi.trim() || angka <= 0 || !tanggal) {
+    const teks = deskripsi.trim() || (transfer ? "Transfer" : "");
+
+    if (!teks || angka <= 0 || !tanggal) {
       alert("Isi deskripsi, jumlah (lebih dari 0), dan tanggal dulu ya.");
       return;
     }
 
-    onSimpan({
-      tipe: tipe,
-      kategori: kategori,
-      dompet: dompetId,
-      deskripsi: deskripsi.trim(),
-      jumlah: angka,
-      tanggal: tanggal,
-    });
+    if (transfer && (!dompetTujuan || dompetTujuan === dompetId)) {
+      alert("Pilih dompet asal dan tujuan yang berbeda.");
+      return;
+    }
+
+    if (transfer) {
+      onSimpan({
+        tipe: "transfer",
+        dompet: dompetId,
+        dompetTujuan: dompetTujuan,
+        deskripsi: teks,
+        jumlah: angka,
+        tanggal: tanggal,
+      });
+    } else {
+      onSimpan({
+        tipe: tipe,
+        kategori: kategori,
+        dompet: dompetId,
+        deskripsi: teks,
+        jumlah: angka,
+        tanggal: tanggal,
+      });
+    }
 
     setDeskripsi("");
     setJumlah("");
@@ -59,7 +100,9 @@ function FormTransaksi({ awal, dompet, onSimpan, onBatal }) {
       <input
         type="text"
         name="deskripsi"
-        placeholder="Deskripsi (mis. Gaji)"
+        placeholder={
+          transfer ? "Deskripsi (boleh kosong)" : "Deskripsi (mis. Gaji)"
+        }
         className={kelasInput}
         value={deskripsi}
         onChange={(e) => setDeskripsi(e.target.value)}
@@ -82,34 +125,62 @@ function FormTransaksi({ awal, dompet, onSimpan, onBatal }) {
         >
           <option value="pemasukan">Pemasukan</option>
           <option value="pengeluaran">Pengeluaran</option>
+          <option value="transfer" disabled={dompet.length < 2}>
+            Transfer
+          </option>
         </select>
       </div>
 
-      <select
-        name="kategori"
-        className={kelasInput}
-        value={kategori}
-        onChange={(e) => setKategori(e.target.value)}
-      >
-        {KATEGORI[tipe].map((nama) => (
-          <option key={nama} value={nama}>
-            {nama}
-          </option>
-        ))}
-      </select>
+      {transfer ? (
+        <div className="grid grid-cols-2 gap-3">
+          <label className="space-y-1 text-xs text-slate-500">
+            <span>Dari dompet</span>
+            <select
+              name="dompet"
+              className={kelasInput}
+              value={dompetId}
+              onChange={(e) => ubahDompetAsal(e.target.value)}
+            >
+              {opsiDompet}
+            </select>
+          </label>
+          <label className="space-y-1 text-xs text-slate-500">
+            <span>Ke dompet</span>
+            <select
+              name="dompet-tujuan"
+              className={kelasInput}
+              value={dompetTujuan}
+              onChange={(e) => setDompetTujuan(e.target.value)}
+            >
+              {opsiDompet}
+            </select>
+          </label>
+        </div>
+      ) : (
+        <>
+          <select
+            name="kategori"
+            className={kelasInput}
+            value={kategori}
+            onChange={(e) => setKategori(e.target.value)}
+          >
+            {KATEGORI[tipe].map((nama) => (
+              <option key={nama} value={nama}>
+                {nama}
+              </option>
+            ))}
+          </select>
 
-      <select
-        name="dompet"
-        className={kelasInput}
-        value={dompetId}
-        onChange={(e) => setDompetId(e.target.value)}
-      >
-        {dompet.map((d) => (
-          <option key={d.id} value={d.id}>
-            {ikonDompet(d.jenis)} {d.nama}
-          </option>
-        ))}
-      </select>
+          <select
+            name="dompet"
+            className={kelasInput}
+            value={dompetId}
+            onChange={(e) => ubahDompetAsal(e.target.value)}
+          >
+            {opsiDompet}
+          </select>
+        </>
+      )}
 
       <input
         type="date"

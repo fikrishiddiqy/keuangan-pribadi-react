@@ -9,12 +9,16 @@ function dataValid(t) {
   return (
     t &&
     typeof t.id === "number" &&
-    (t.tipe === "pemasukan" || t.tipe === "pengeluaran") &&
+    (t.tipe === "pemasukan" ||
+      t.tipe === "pengeluaran" ||
+      t.tipe === "transfer") &&
     typeof t.deskripsi === "string" &&
     typeof t.jumlah === "number" &&
     t.jumlah > 0 &&
     typeof t.tanggal === "string" &&
-    (t.kategori === undefined || typeof t.kategori === "string")
+    (t.kategori === undefined || typeof t.kategori === "string") &&
+    (t.dompet === undefined || typeof t.dompet === "string") &&
+    (t.tipe !== "transfer" || typeof t.dompetTujuan === "string")
   );
 }
 

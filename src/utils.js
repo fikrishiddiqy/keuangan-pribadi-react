@@ -71,13 +71,19 @@ export function idDompetTransaksi(t) {
   return t.dompet || ID_DOMPET_UTAMA;
 }
 
-// saldo = saldo awal + pemasukan - pengeluaran di dompet itu
+// saldo = saldo awal + pemasukan - pengeluaran, plus transfer yang keluar atau masuk
 export function hitungSaldoDompet(dompet, transaksi) {
-  return transaksi
-    .filter((t) => idDompetTransaksi(t) === dompet.id)
-    .reduce((saldo, t) => {
-      if (t.tipe === "pemasukan") return saldo + t.jumlah;
-      if (t.tipe === "pengeluaran") return saldo - t.jumlah;
-      return saldo; // jenis lain (nanti: transfer) diurus di tahap berikutnya
-    }, dompet.saldoAwal);
+  return transaksi.reduce((saldo, t) => {
+    const asal = idDompetTransaksi(t) === dompet.id;
+
+    if (t.tipe === "pemasukan" && asal) return saldo + t.jumlah;
+    if (t.tipe === "pengeluaran" && asal) return saldo - t.jumlah;
+
+    if (t.tipe === "transfer") {
+      if (asal) return saldo - t.jumlah; // uang keluar dari dompet ini
+      if (t.dompetTujuan === dompet.id) return saldo + t.jumlah; // uang masuk ke dompet ini
+    }
+
+    return saldo;
+  }, dompet.saldoAwal);
 }

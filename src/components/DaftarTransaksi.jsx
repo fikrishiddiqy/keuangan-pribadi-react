@@ -15,9 +15,17 @@ function DaftarTransaksi({ transaksi, dompet, onEdit, onHapus }) {
   // saring dulu, lalu urutkan: tanggal terbaru di atas
   // (filter menghasilkan array baru, jadi sort tidak mengubah data asli)
   const hasil = transaksi
-    .filter((t) => !kategori || (t.kategori || "Lainnya") === kategori)
+    .filter(
+      (t) =>
+        !kategori ||
+        (t.tipe !== "transfer" && (t.kategori || "Lainnya") === kategori),
+    )
     .filter((t) => !kataKunci || t.deskripsi.toLowerCase().includes(kataKunci))
     .sort((a, b) => b.tanggal.localeCompare(a.tanggal) || b.id - a.id);
+
+  function namaDompet(id) {
+    return dompet.find((d) => d.id === id)?.nama ?? "?";
+  }
 
   return (
     <section className="rounded-xl bg-white p-4 shadow dark:bg-slate-800">
@@ -63,24 +71,37 @@ function DaftarTransaksi({ transaksi, dompet, onEdit, onHapus }) {
         <ul className="divide-y divide-slate-200 dark:divide-slate-700">
           {hasil.map((t) => {
             const masuk = t.tipe === "pemasukan";
-            const warna = masuk
-              ? "text-emerald-600 dark:text-emerald-400"
-              : "text-rose-600 dark:text-rose-400";
-            const namaDompet =
-              dompet.find((d) => d.id === idDompetTransaksi(t))?.nama ?? "?";
+            const transfer = t.tipe === "transfer";
+
+            let warna = "text-rose-600 dark:text-rose-400";
+            let tanda = "-";
+            if (masuk) {
+              warna = "text-emerald-600 dark:text-emerald-400";
+              tanda = "+";
+            }
+            if (transfer) {
+              warna = "text-indigo-600 dark:text-indigo-400";
+              tanda = "";
+            }
+
+            const dompetAsal = namaDompet(idDompetTransaksi(t));
+            const infoDompet = transfer
+              ? dompetAsal + " → " + namaDompet(t.dompetTujuan)
+              : dompetAsal;
+            const jenisLabel = transfer ? "Transfer" : t.kategori || "Lainnya";
 
             return (
               <li key={t.id} className="flex items-center justify-between py-2">
                 <div>
                   <p className="font-medium">{t.deskripsi}</p>
                   <p className="text-xs text-slate-500">
-                    {t.tanggal} • {t.kategori || "Lainnya"} • {namaDompet}
+                    {t.tanggal} • {jenisLabel} • {infoDompet}
                   </p>
                 </div>
 
                 <div className="flex items-center gap-3">
                   <p className={"font-semibold " + warna}>
-                    {masuk ? "+" : "-"}
+                    {tanda}
                     {formatRupiah(t.jumlah)}
                   </p>
                   <button

@@ -61,7 +61,7 @@ function App() {
     } else {
       // mode edit: ganti isi transaksi yang id-nya cocok
       setTransaksi(
-        transaksi.map((t) => (t.id === idEdit ? { ...t, ...data } : t)),
+        transaksi.map((t) => (t.id === idEdit ? { id: t.id, ...data } : t)),
       );
       setIdEdit(null);
     }
@@ -97,7 +97,11 @@ function App() {
       return;
     }
 
-    if (transaksi.some((t) => idDompetTransaksi(t) === id)) {
+    if (
+      transaksi.some(
+        (t) => idDompetTransaksi(t) === id || t.dompetTujuan === id,
+      )
+    ) {
       alert(
         "Dompet ini masih punya transaksi, jadi tidak bisa dihapus. Kamu bisa mengganti namanya saja.",
       );
