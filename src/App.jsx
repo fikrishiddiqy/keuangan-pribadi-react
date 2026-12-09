@@ -8,6 +8,7 @@ import {
   transaksiDiDompet,
 } from "./utils";
 import { useLocalStorage } from "./hooks/useLocalStorage";
+import { useTema } from "./hooks/useTema";
 import Header from "./components/Header";
 import Dompet from "./components/Dompet";
 import FilterBulan from "./components/FilterBulan";
@@ -21,7 +22,6 @@ import Backup from "./components/Backup";
 const KUNCI_TRANSAKSI = "keuangan-transaksi";
 const KUNCI_ANGGARAN = "keuangan-anggaran";
 const KUNCI_DOMPET = "keuangan-dompet";
-const KUNCI_TEMA = "keuangan-tema";
 
 function App() {
   const [transaksi, setTransaksi] = useLocalStorage(KUNCI_TRANSAKSI, []);
@@ -31,14 +31,7 @@ function App() {
   const [dompetFilter, setDompetFilter] = useState(""); // "" = semua dompet
   const [idEdit, setIdEdit] = useState(null); // null = mode tambah
   const [versiDaftar, setVersiDaftar] = useState(0); // naik tiap tambah, buat mereset pencarian
-  const [gelap, setGelap] = useState(() =>
-    document.documentElement.classList.contains("dark"),
-  );
-
-  // pasang atau copot class "dark" di <html> tiap tema berubah
-  useEffect(() => {
-    document.documentElement.classList.toggle("dark", gelap);
-  }, [gelap]);
+  const [gelap, gantiTema] = useTema();
 
   // saat mulai mengedit, gulung layar ke form
   useEffect(() => {
@@ -48,12 +41,6 @@ function App() {
         ?.scrollIntoView({ behavior: "smooth", block: "center" });
     }
   }, [idEdit]);
-
-  function gantiTema() {
-    const baru = !gelap;
-    setGelap(baru);
-    localStorage.setItem(KUNCI_TEMA, baru ? "gelap" : "terang");
-  }
 
   function simpanTransaksi(data) {
     if (idEdit === null) {
