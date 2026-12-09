@@ -87,3 +87,8 @@ export function hitungSaldoDompet(dompet, transaksi) {
     return saldo;
   }, dompet.saldoAwal);
 }
+
+// apakah transaksi ini menyentuh dompet tertentu (sebagai asal, atau tujuan transfer)
+export function transaksiDiDompet(t, idDompet) {
+  return idDompetTransaksi(t) === idDompet || t.dompetTujuan === idDompet;
+}

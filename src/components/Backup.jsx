@@ -1,5 +1,10 @@
 import { useRef } from "react";
-import { hariIni, KATEGORI } from "../utils";
+import {
+  hariIni,
+  idDompetTransaksi,
+  ID_DOMPET_UTAMA,
+  KATEGORI,
+} from "../utils";
 
 const kelasTombol =
   "cursor-pointer rounded-lg border border-indigo-600 py-2 font-medium text-indigo-600 hover:bg-indigo-50 dark:border-indigo-400 dark:text-indigo-400 dark:hover:bg-slate-700";
@@ -22,6 +27,18 @@ function dataValid(t) {
   );
 }
 
+function dompetValid(d) {
+  return (
+    d &&
+    typeof d.id === "string" &&
+    d.id !== "" &&
+    typeof d.nama === "string" &&
+    d.nama.trim() !== "" &&
+    typeof d.jenis === "string" &&
+    typeof d.saldoAwal === "number"
+  );
+}
+
 // ambil hanya kategori pengeluaran yang dikenal, dengan nilai angka > 0
 function bersihkanAnggaran(a) {
   const hasil = {};
@@ -37,11 +54,15 @@ function bersihkanAnggaran(a) {
   return hasil;
 }
 
-function Backup({ transaksi, anggaran, onImpor }) {
+function Backup({ transaksi, anggaran, dompet, onImpor }) {
   const fileRef = useRef(null);
 
   function eksporData() {
-    const isi = JSON.stringify({ versi: 2, transaksi, anggaran }, null, 2);
+    const isi = JSON.stringify(
+      { versi: 3, transaksi, anggaran, dompet },
+      null,
+      2,
+    );
     const blob = new Blob([isi], { type: "application/json" });
     const url = URL.createObjectURL(blob);
 
@@ -61,25 +82,51 @@ function Backup({ transaksi, anggaran, onImpor }) {
       const teks = await file.text();
       const data = JSON.parse(teks);
 
-      // format lama: array transaksi saja. format baru: { transaksi, anggaran }
+      // format lama: array transaksi saja. format baru: { transaksi, anggaran, dompet }
       const formatLama = Array.isArray(data);
       const daftar = formatLama ? data : data.transaksi;
+      const dompetFile =
+        formatLama || data.dompet === undefined ? [] : data.dompet;
 
       if (!Array.isArray(daftar) || !daftar.every(dataValid)) {
         throw new Error("Format tidak sesuai");
       }
 
+      if (
+        !Array.isArray(dompetFile) ||
+        !dompetFile.every(dompetValid) ||
+        new Set(dompetFile.map((d) => d.id)).size !== dompetFile.length
+      ) {
+        throw new Error("Data dompet tidak valid");
+      }
+
+      // semua dompet yang dipakai transaksi harus dikenal
+      const idDikenal = new Set([
+        ID_DOMPET_UTAMA,
+        ...dompet.map((d) => d.id),
+        ...dompetFile.map((d) => d.id),
+      ]);
+      const semuaDikenal = daftar.every(
+        (t) =>
+          idDikenal.has(idDompetTransaksi(t)) &&
+          (t.tipe !== "transfer" || idDikenal.has(t.dompetTujuan)),
+      );
+      if (!semuaDikenal) {
+        throw new Error("Ada transaksi dengan dompet yang tidak dikenal");
+      }
+
       const anggaranFile = formatLama ? {} : bersihkanAnggaran(data.anggaran);
-      const jumlahBaru = onImpor(daftar, anggaranFile);
+      const hasil = onImpor(daftar, anggaranFile, dompetFile);
       const jumlahAnggaran = Object.keys(anggaranFile).length;
 
-      alert(
-        jumlahBaru +
-          " transaksi berhasil diimpor" +
-          (jumlahAnggaran > 0
-            ? ", " + jumlahAnggaran + " anggaran diperbarui."
-            : "."),
-      );
+      const pesan = [hasil.transaksi + " transaksi berhasil diimpor"];
+      if (hasil.dompet > 0) {
+        pesan.push(hasil.dompet + " dompet baru");
+      }
+      if (jumlahAnggaran > 0) {
+        pesan.push(jumlahAnggaran + " anggaran diperbarui");
+      }
+      alert(pesan.join(", ") + ".");
     } catch {
       alert("Gagal impor: file tidak valid.");
     }

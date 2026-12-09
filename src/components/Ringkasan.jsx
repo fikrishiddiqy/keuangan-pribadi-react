@@ -28,7 +28,7 @@ function Ringkasan({ pemasukan, pengeluaran }) {
         nilai={pengeluaran}
         warna="text-rose-600 dark:text-rose-400"
       />
-      <Kartu label="Saldo" nilai={saldo} warna={warnaSaldo} />
+      <Kartu label="Selisih" nilai={saldo} warna={warnaSaldo} />
     </section>
   );
 }

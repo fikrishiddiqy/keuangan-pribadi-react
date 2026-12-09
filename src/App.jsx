@@ -5,6 +5,7 @@ import {
   ID_DOMPET_UTAMA,
   idDompetTransaksi,
   totalPerTipe,
+  transaksiDiDompet,
 } from "./utils";
 import { useLocalStorage } from "./hooks/useLocalStorage";
 import Header from "./components/Header";
@@ -27,6 +28,7 @@ function App() {
   const [anggaran, setAnggaran] = useLocalStorage(KUNCI_ANGGARAN, {}); // contoh: { Makan: 1000000 }
   const [dompet, setDompet] = useLocalStorage(KUNCI_DOMPET, DOMPET_BAWAAN);
   const [bulan, setBulan] = useState(hariIni().slice(0, 7)); // contoh: "2026-12"
+  const [dompetFilter, setDompetFilter] = useState(""); // "" = semua dompet
   const [idEdit, setIdEdit] = useState(null); // null = mode tambah
   const [versiDaftar, setVersiDaftar] = useState(0); // naik tiap tambah, buat mereset pencarian
   const [gelap, setGelap] = useState(() =>
@@ -110,16 +112,25 @@ function App() {
 
     if (!window.confirm("Hapus dompet ini?")) return;
     setDompet(dompet.filter((d) => d.id !== id));
+
+    if (id === dompetFilter) {
+      setDompetFilter(""); // dompet yang sedang difilter dihapus, kembali ke semua
+    }
   }
 
-  function imporTransaksi(data, anggaranBaru) {
-    // gabungkan, lewati transaksi yang id-nya sudah ada
+  function imporTransaksi(data, anggaranBaru, dompetBaru) {
+    // gabungkan, lewati transaksi dan dompet yang id-nya sudah ada
     const idAda = new Set(transaksi.map((t) => t.id));
     const baru = data.filter((t) => !idAda.has(t.id));
 
+    const idDompetAda = new Set(dompet.map((d) => d.id));
+    const dompetTambah = dompetBaru.filter((d) => !idDompetAda.has(d.id));
+
     setTransaksi([...transaksi, ...baru]);
     setAnggaran({ ...anggaran, ...anggaranBaru });
-    return baru.length;
+    setDompet([...dompet, ...dompetTambah]);
+
+    return { transaksi: baru.length, dompet: dompetTambah.length };
   }
 
   function ubahAnggaran(kategori, nilai) {
@@ -138,9 +149,15 @@ function App() {
   // data turunan: dihitung ulang tiap render, TIDAK disimpan sebagai state
   const sedangDiedit = transaksi.find((t) => t.id === idEdit) ?? null;
 
-  const terfilter = bulan
+  // filter bulan saja (dipakai anggaran, karena anggaran berlaku untuk semua dompet)
+  const terBulan = bulan
     ? transaksi.filter((t) => t.tanggal.startsWith(bulan))
     : transaksi;
+
+  // filter bulan + dompet (dipakai ringkasan, grafik, dan daftar)
+  const terfilter = dompetFilter
+    ? terBulan.filter((t) => transaksiDiDompet(t, dompetFilter))
+    : terBulan;
 
   const pemasukan = totalPerTipe(terfilter, "pemasukan");
   const pengeluaran = totalPerTipe(terfilter, "pengeluaran");
@@ -155,11 +172,17 @@ function App() {
           onSimpan={simpanDompet}
           onHapus={hapusDompet}
         />
-        <FilterBulan bulan={bulan} onUbah={setBulan} />
+        <FilterBulan
+          bulan={bulan}
+          onUbah={setBulan}
+          dompet={dompet}
+          dompetFilter={dompetFilter}
+          onUbahDompet={setDompetFilter}
+        />
         <Ringkasan pemasukan={pemasukan} pengeluaran={pengeluaran} />
         <GrafikKategori transaksi={terfilter} />
         <Anggaran
-          transaksi={terfilter}
+          transaksi={terBulan}
           bulan={bulan}
           anggaran={anggaran}
           onUbah={ubahAnggaran}
@@ -181,6 +204,7 @@ function App() {
         <Backup
           transaksi={transaksi}
           anggaran={anggaran}
+          dompet={dompet}
           onImpor={imporTransaksi}
         />
       </main>
