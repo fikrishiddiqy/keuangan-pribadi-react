@@ -1,7 +1,14 @@
 import { useEffect, useState } from "react";
-import { hariIni, totalPerTipe } from "./utils";
+import {
+  DOMPET_BAWAAN,
+  hariIni,
+  ID_DOMPET_UTAMA,
+  idDompetTransaksi,
+  totalPerTipe,
+} from "./utils";
 import { useLocalStorage } from "./hooks/useLocalStorage";
 import Header from "./components/Header";
+import Dompet from "./components/Dompet";
 import FilterBulan from "./components/FilterBulan";
 import Ringkasan from "./components/Ringkasan";
 import GrafikKategori from "./components/GrafikKategori";
@@ -12,11 +19,13 @@ import Backup from "./components/Backup";
 
 const KUNCI_TRANSAKSI = "keuangan-transaksi";
 const KUNCI_ANGGARAN = "keuangan-anggaran";
+const KUNCI_DOMPET = "keuangan-dompet";
 const KUNCI_TEMA = "keuangan-tema";
 
 function App() {
   const [transaksi, setTransaksi] = useLocalStorage(KUNCI_TRANSAKSI, []);
   const [anggaran, setAnggaran] = useLocalStorage(KUNCI_ANGGARAN, {}); // contoh: { Makan: 1000000 }
+  const [dompet, setDompet] = useLocalStorage(KUNCI_DOMPET, DOMPET_BAWAAN);
   const [bulan, setBulan] = useState(hariIni().slice(0, 7)); // contoh: "2026-12"
   const [idEdit, setIdEdit] = useState(null); // null = mode tambah
   const [versiDaftar, setVersiDaftar] = useState(0); // naik tiap tambah, buat mereset pencarian
@@ -72,6 +81,33 @@ function App() {
     }
   }
 
+  function simpanDompet(data, id) {
+    if (id === null) {
+      // mode tambah
+      setDompet([...dompet, { id: "d" + Date.now(), ...data }]);
+    } else {
+      // mode edit
+      setDompet(dompet.map((d) => (d.id === id ? { ...d, ...data } : d)));
+    }
+  }
+
+  function hapusDompet(id) {
+    if (id === ID_DOMPET_UTAMA) {
+      alert("Dompet Utama tidak bisa dihapus, tapi namanya boleh diganti.");
+      return;
+    }
+
+    if (transaksi.some((t) => idDompetTransaksi(t) === id)) {
+      alert(
+        "Dompet ini masih punya transaksi, jadi tidak bisa dihapus. Kamu bisa mengganti namanya saja.",
+      );
+      return;
+    }
+
+    if (!window.confirm("Hapus dompet ini?")) return;
+    setDompet(dompet.filter((d) => d.id !== id));
+  }
+
   function imporTransaksi(data, anggaranBaru) {
     // gabungkan, lewati transaksi yang id-nya sudah ada
     const idAda = new Set(transaksi.map((t) => t.id));
@@ -109,6 +145,12 @@ function App() {
     <div className="min-h-screen bg-slate-100 p-4 text-slate-800 dark:bg-slate-900 dark:text-slate-100 dark:[color-scheme:dark]">
       <main className="mx-auto max-w-2xl space-y-6">
         <Header gelap={gelap} onGanti={gantiTema} />
+        <Dompet
+          dompet={dompet}
+          transaksi={transaksi}
+          onSimpan={simpanDompet}
+          onHapus={hapusDompet}
+        />
         <FilterBulan bulan={bulan} onUbah={setBulan} />
         <Ringkasan pemasukan={pemasukan} pengeluaran={pengeluaran} />
         <GrafikKategori transaksi={terfilter} />
@@ -121,12 +163,14 @@ function App() {
         <FormTransaksi
           key={idEdit ?? "baru"}
           awal={sedangDiedit}
+          dompet={dompet}
           onSimpan={simpanTransaksi}
           onBatal={() => setIdEdit(null)}
         />
         <DaftarTransaksi
           key={versiDaftar}
           transaksi={terfilter}
+          dompet={dompet}
           onEdit={setIdEdit}
           onHapus={hapusTransaksi}
         />

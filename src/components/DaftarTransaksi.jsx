@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { formatRupiah, SEMUA_KATEGORI } from "../utils";
+import { formatRupiah, idDompetTransaksi, SEMUA_KATEGORI } from "../utils";
 
 const kelasInput =
   "rounded-lg border border-slate-300 px-3 py-2 dark:border-slate-600 dark:bg-slate-700";
 
-function DaftarTransaksi({ transaksi, onEdit, onHapus }) {
+function DaftarTransaksi({ transaksi, dompet, onEdit, onHapus }) {
   // state pencarian hanya dipakai di sini, jadi disimpan di sini
   const [cari, setCari] = useState("");
   const [kategori, setKategori] = useState("");
@@ -66,13 +66,15 @@ function DaftarTransaksi({ transaksi, onEdit, onHapus }) {
             const warna = masuk
               ? "text-emerald-600 dark:text-emerald-400"
               : "text-rose-600 dark:text-rose-400";
+            const namaDompet =
+              dompet.find((d) => d.id === idDompetTransaksi(t))?.nama ?? "?";
 
             return (
               <li key={t.id} className="flex items-center justify-between py-2">
                 <div>
                   <p className="font-medium">{t.deskripsi}</p>
                   <p className="text-xs text-slate-500">
-                    {t.tanggal} • {t.kategori || "Lainnya"}
+                    {t.tanggal} • {t.kategori || "Lainnya"} • {namaDompet}
                   </p>
                 </div>
 

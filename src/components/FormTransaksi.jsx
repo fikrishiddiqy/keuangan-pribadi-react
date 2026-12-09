@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { hariIni, KATEGORI } from "../utils";
+import { hariIni, idDompetTransaksi, ikonDompet, KATEGORI } from "../utils";
 
 const kelasInput =
   "w-full rounded-lg border border-slate-300 px-3 py-2 dark:border-slate-600 dark:bg-slate-700";
 
 // awal = transaksi yang sedang diedit, atau null kalau mode tambah
-function FormTransaksi({ awal, onSimpan, onBatal }) {
+function FormTransaksi({ awal, dompet, onSimpan, onBatal }) {
   const mengedit = awal !== null;
 
   const [deskripsi, setDeskripsi] = useState(mengedit ? awal.deskripsi : "");
@@ -13,6 +13,9 @@ function FormTransaksi({ awal, onSimpan, onBatal }) {
   const [tipe, setTipe] = useState(mengedit ? awal.tipe : "pemasukan");
   const [kategori, setKategori] = useState(
     mengedit ? awal.kategori || "Lainnya" : KATEGORI.pemasukan[0],
+  );
+  const [dompetId, setDompetId] = useState(
+    mengedit ? idDompetTransaksi(awal) : dompet[0].id,
   );
   const [tanggal, setTanggal] = useState(mengedit ? awal.tanggal : hariIni());
 
@@ -33,6 +36,7 @@ function FormTransaksi({ awal, onSimpan, onBatal }) {
     onSimpan({
       tipe: tipe,
       kategori: kategori,
+      dompet: dompetId,
       deskripsi: deskripsi.trim(),
       jumlah: angka,
       tanggal: tanggal,
@@ -54,6 +58,7 @@ function FormTransaksi({ awal, onSimpan, onBatal }) {
 
       <input
         type="text"
+        name="deskripsi"
         placeholder="Deskripsi (mis. Gaji)"
         className={kelasInput}
         value={deskripsi}
@@ -63,12 +68,14 @@ function FormTransaksi({ awal, onSimpan, onBatal }) {
       <div className="grid grid-cols-2 gap-3">
         <input
           type="number"
+          name="jumlah"
           placeholder="Jumlah"
           className={kelasInput}
           value={jumlah}
           onChange={(e) => setJumlah(e.target.value)}
         />
         <select
+          name="tipe"
           className={kelasInput}
           value={tipe}
           onChange={(e) => ubahTipe(e.target.value)}
@@ -79,6 +86,7 @@ function FormTransaksi({ awal, onSimpan, onBatal }) {
       </div>
 
       <select
+        name="kategori"
         className={kelasInput}
         value={kategori}
         onChange={(e) => setKategori(e.target.value)}
@@ -90,8 +98,22 @@ function FormTransaksi({ awal, onSimpan, onBatal }) {
         ))}
       </select>
 
+      <select
+        name="dompet"
+        className={kelasInput}
+        value={dompetId}
+        onChange={(e) => setDompetId(e.target.value)}
+      >
+        {dompet.map((d) => (
+          <option key={d.id} value={d.id}>
+            {ikonDompet(d.jenis)} {d.nama}
+          </option>
+        ))}
+      </select>
+
       <input
         type="date"
+        name="tanggal"
         className={kelasInput}
         value={tanggal}
         onChange={(e) => setTanggal(e.target.value)}
